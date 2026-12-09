@@ -1,5 +1,13 @@
-For all designs I ask you to make, have them be beautiful, not cookie cutter. Make webpages that are fully featured and worthy for production.
+For all designs I ask you to make, have them be beautiful, not cookie cutter. Make webpages that are fully featured and worthy for production. 
 
 By default, this template supports JSX syntax with Tailwind CSS classes, React hooks, and Lucide React for icons. Do not install other packages for UI themes, icons, etc unless absolutely necessary or I request them.
 
 Use icons from lucide-react for logos.
+Accessibility and usability defaults for this project:
+
+- Every form field has a real, visible label — not just a placeholder acting as a label, since placeholder text disappears the moment someone starts typing.
+- Any field where the expected format or requirement isn't obvious (dates, phone numbers, password rules, character limits) has short help text near it stating what's expected.
+- Every interactive element (button, link, icon-only control) has accessible text — a visible label, or an aria-label if there isn't room for one. No icon-only buttons with nothing identifying what they do.
+- Every meaningful image has alt text describing it; purely decorative images are marked so screen readers skip them.
+- The screen is fully usable by keyboard alone: tab order follows a logical order, and the current focused element is visually clear.
+- Errors and required fields are marked with text or an icon, not color alone, so the information doesn't depend on being able to distinguish color.

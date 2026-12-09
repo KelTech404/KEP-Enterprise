@@ -1,0 +1,25 @@
+{
+  "projectId": "68110730",
+  "functions": {
+    "ambassador-report-webhook": {
+      "hasChanged": false,
+      "hash": "df336de96296b499d810ce67024bdef9b4f03565668a05befe306867373ef4cd"
+    },
+    "ambassador-signup": {
+      "hasChanged": false,
+      "hash": "1a51f67be11b6778a95991948cd8bcd9d5b22b9b42a03bb519f1f7f3fdae687c"
+    },
+    "ambassador-webhook": {
+      "hasChanged": false,
+      "hash": "f7cb33bd2e5c046dafba1b707fed0585168c8d163454eb20b473f57e07f74a9f"
+    },
+    "manage-staff": {
+      "hasChanged": false,
+      "hash": "2316d514c02703311f31dea93d285a6e66862a931c1e5db27a8ba092abe883b1"
+    },
+    "setup-demo-users": {
+      "hasChanged": false,
+      "hash": "5f5411e36fd1ec817aa5167d3d43dbb3c0e1858f52a0186d23cb01b186f0af5a"
+    }
+  }
+}

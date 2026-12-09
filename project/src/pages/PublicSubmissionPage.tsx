@@ -1,7 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, AmbassadorContact, PLACEHOLDER_VILLAGES, SOCIAL_ISOLATION_ACTIVITIES, INDEPENDENT_LIVING_ACTIVITIES, SUPPORTIVE_SERVICE_REFERRALS } from '../lib/supabase';
+import { supabase, PLACEHOLDER_VILLAGES, SOCIAL_ISOLATION_ACTIVITIES, INDEPENDENT_LIVING_ACTIVITIES, SUPPORTIVE_SERVICE_REFERRALS } from '../lib/supabase';
+import { logAction } from '../lib/logAction';
 import { Building2, CheckCircle2, Users, Phone, Heart, MapPin, Send, AlertCircle, ArrowLeft, FileText } from 'lucide-react';
+import { safeErrorMessage } from '../lib/errorMessage';
+
+// Minimal type for the public ambassador names view (no PII)
+interface AmbassadorNameEntry {
+  id: string;
+  ambassador_name: string;
+  church: string;
+}
 
 interface FormData {
   ambassador_id: string;
@@ -25,6 +34,8 @@ interface FormData {
   requested_director_call: boolean;
   monthly_highlight: string;
   project_concerns: string;
+  // Honeypot — must remain empty; bots fill it, humans don't see it
+  _hp_name: string;
 }
 
 const initialFormData: FormData = {
@@ -49,12 +60,13 @@ const initialFormData: FormData = {
   requested_director_call: false,
   monthly_highlight: '',
   project_concerns: '',
+  _hp_name: '',
 };
 
 type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
 
 export function PublicSubmissionPage() {
-  const [ambassadors, setAmbassadors] = useState<AmbassadorContact[]>([]);
+  const [ambassadors, setAmbassadors] = useState<AmbassadorNameEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>('idle');
@@ -67,14 +79,13 @@ export function PublicSubmissionPage() {
   async function loadAmbassadors() {
     try {
       const { data, error } = await supabase
-        .from('ambassador_contacts')
-        .select('*')
+        .from('ambassador_names')
+        .select('id, ambassador_name, church')
         .order('ambassador_name');
 
       if (error) throw error;
       setAmbassadors(data || []);
     } catch {
-      // Silently fail - anonymous users can't read ambassadors
       setAmbassadors([]);
     } finally {
       setLoading(false);
@@ -86,12 +97,12 @@ export function PublicSubmissionPage() {
   }
 
   function handleCheckboxChange(
-    field: keyof FormData,
+    field: 'social_isolation_activities' | 'independent_living_activities' | 'supportive_service_referrals',
     value: string,
     checked: boolean
   ) {
     setFormData(prev => {
-      const currentArray = prev[field] as string[];
+      const currentArray = prev[field];
       const newArray = checked
         ? [...currentArray, value]
         : currentArray.filter(item => item !== value);
@@ -99,16 +110,21 @@ export function PublicSubmissionPage() {
     });
   }
 
-  function handleBooleanToggle(field: keyof FormData, value: boolean) {
+  function handleBooleanToggle(field: 'connected_to_village' | 'unfulfilled_requests' | 'requested_director_call', value: boolean) {
     setFormData(prev => ({ ...prev, [field]: value }));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // Honeypot: bots fill hidden fields, humans leave them empty
+    if (formData._hp_name) return;
     setSubmitStatus('submitting');
     setErrorMessage('');
 
     try {
+      if (!/^\d{4}-\d{2}$/.test(formData.reporting_month)) {
+        throw new Error('Please select a valid reporting month.');
+      }
       const reportData = {
         ambassador_id: formData.ambassador_id,
         reporting_month: formData.reporting_month + '-01',
@@ -153,9 +169,37 @@ export function PublicSubmissionPage() {
 
       setSubmitStatus('success');
       setFormData(initialFormData);
+      logAction({ action_type: 'aip_monthly_report', status: 'success' });
+
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (!accessToken) throw new Error('No active session');
+        await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ambassador-report-webhook`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${accessToken}`,
+          },
+          body: JSON.stringify({
+            event: 'monthly_report_submitted',
+            ambassador_id: formData.ambassador_id,
+            reporting_month: formData.reporting_month,
+            seniors_served: formData.seniors_served,
+            seniors_served_first_time: formData.seniors_served_first_time,
+            requested_director_call: formData.requested_director_call,
+            unfulfilled_requests: formData.unfulfilled_requests,
+          }),
+        });
+      } catch {
+        // Webhook is best-effort; don't block the success screen
+      }
     } catch (err) {
       setSubmitStatus('error');
-      setErrorMessage(err instanceof Error ? err.message : 'An error occurred');
+      const msg = safeErrorMessage(err, 'An error occurred');
+      setErrorMessage(msg);
+      logAction({ action_type: 'aip_monthly_report', status: 'error', error_message: msg });
     }
   };
 
@@ -178,7 +222,7 @@ export function PublicSubmissionPage() {
             <FileText className="w-6 h-6 text-accent" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-foreground">AP Ambassador Monthly Report</h1>
+            <h1 className="text-2xl font-bold text-foreground">AIP Ambassador Monthly Report</h1>
             <p className="text-gray-600">Submit your monthly activities and impact</p>
           </div>
         </div>
@@ -506,6 +550,20 @@ export function PublicSubmissionPage() {
               </div>
             </div>
           </FormSection>
+
+          {/* Honeypot field — hidden from real users, traps automated submissions */}
+          <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }}>
+            <label htmlFor="hp_name">Leave this field blank</label>
+            <input
+              id="hp_name"
+              type="text"
+              name="hp_name"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData._hp_name}
+              onChange={(e) => setFormData(prev => ({ ...prev, _hp_name: e.target.value }))}
+            />
+          </div>
 
           {/* Submit Button */}
           {submitStatus === 'error' && (

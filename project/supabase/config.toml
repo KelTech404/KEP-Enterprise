@@ -1,0 +1,14 @@
+[functions.manage-staff]
+verify_jwt = true
+
+[functions.setup-demo-users]
+verify_jwt = true
+
+[functions.ambassador-webhook]
+verify_jwt = true
+
+[functions.ambassador-report-webhook]
+verify_jwt = true
+
+[functions.ambassador-signup]
+verify_jwt = false
