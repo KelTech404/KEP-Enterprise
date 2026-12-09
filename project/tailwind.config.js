@@ -1,4 +1,12 @@
-/** @type {import('tailwindcss').Config} */
+/**
+ * ============================================================================
+ *  DESIGN TEMPLATE — LOCKED
+ *  Do NOT change colors, fonts, spacing, or any style values in this file
+ *  without explicit approval from the organization owner.
+ *  All visual design is governed by the values below.
+ * ============================================================================
+ * @type {import('tailwindcss').Config}
+ */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {

@@ -18,9 +18,7 @@ export interface AmbassadorContact {
   ward: string | null;
   phone: string | null;
   email: string;
-  is_active: boolean;
   created_at: string;
-  updated_at: string;
 }
 
 export interface AIPMonthlyReport {
@@ -50,6 +48,138 @@ export interface AIPMonthlyReport {
 export interface AIPReportWithAmbassador extends AIPMonthlyReport {
   ambassador_contacts: AmbassadorContact;
 }
+
+// Staff management types
+export interface StaffMember {
+  user_id: string;
+  email: string;
+  full_name: string;
+  phone: string | null;
+  role: string;
+  program_affiliation: string | null;
+  is_active: boolean;
+  programs: string[];
+  locations: string[];
+  created_at: string;
+  on_the_go_tag: boolean;
+  admin_tag: boolean;
+}
+
+export interface ProgramActivity {
+  id: string;
+  program: string;
+  location: string | null;
+  entry_type: 'activity' | 'event';
+  title: string;
+  description: string | null;
+  activity_date: string;
+  participants: number;
+  volunteers: number;
+  hours: number | null;
+  location_address: string | null;
+  notes: string | null;
+  submitted_by: string | null;
+  created_at: string;
+}
+
+export interface AIPMemberRequest {
+  id: string;
+  member_name: string;
+  request_type: 'equipment' | 'escort' | 'forms' | 'other';
+  request_detail: string;
+  ambassador_id: string | null;
+  status: 'pending' | 'in_progress' | 'fulfilled' | 'cancelled';
+  notes: string | null;
+  submitted_by: string | null;
+  created_at: string;
+}
+
+export interface ProgramBudget {
+  id: string;
+  program: string;
+  location: string | null;
+  fiscal_year: number;
+  category: string;
+  budgeted_amount: number;
+  actual_amount: number;
+  grant_source: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+// ── On-the-Go App Types ──
+
+export interface ServiceCategory {
+  id: string;
+  name: string;
+  unit_type: 'trip' | 'hourly' | 'session_count' | 'attendee_count';
+  created_at: string;
+}
+
+export interface OnTheGoActivity {
+  id: string;
+  service_category_id: string;
+  name: string;
+  active: boolean;
+  created_at: string;
+}
+
+export interface Participant {
+  id: string;
+  participant_type: 'member' | 'guest';
+  display_id: string | null;
+  guest_participant_id: string | null;
+  first_name: string;
+  last_name: string;
+  phone: string | null;
+  email: string | null;
+  location_hint: string | null;
+  primary_location_id: string | null;
+  created_at: string;
+  created_by: string | null;
+}
+
+export interface ServiceEntry {
+  id: string;
+  participant_id: string;
+  location_id: string;
+  activity_id: string;
+  service_date: string;
+  ride_type: string | null;
+  trip_type: string | null;
+  service_type: string | null;
+  unit_count: number | null;
+  status: 'pending' | 'approved' | 'rejected';
+  entered_by: string;
+  reviewed_by: string | null;
+  created_at: string;
+}
+
+export interface EventLogEntry {
+  id: string;
+  user_id: string | null;
+  event_type: string;
+  table_name: string | null;
+  record_id: string | null;
+  old_value: Record<string, unknown> | null;
+  new_value: Record<string, unknown> | null;
+  created_at: string;
+}
+
+// ── On-the-Go Constants ──
+
+export const RIDE_TYPES = [
+  'Volunteer',
+  'Uber',
+  'EZ-Pay',
+  'Metro Access',
+  'Activity Bus',
+] as const;
+
+export const TRIP_TYPES = [
+  'One-way',
+  'Round trip',
+] as const;
 
 // Placeholder data - clearly marked for replacement
 // PLACEHOLDER_START: Church list - replace with real church names when provided

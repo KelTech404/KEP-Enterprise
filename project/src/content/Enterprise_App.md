@@ -15,7 +15,7 @@ Build a web app called " Business Management Center" with three zones, connected
 
 ## **ZONE 1 — PUBLIC SUBMISSION (no login required)**
 
-"AP Ambassador Monthly Report" form, sectioned with clear group headers:
+"AIP Ambassador Monthly Report" form, sectioned with clear group headers:
 
 **Section: Your Information**
 
@@ -97,14 +97,14 @@ Build a web app called " Business Management Center" with three zones, connected
 **After successful login:**
 
 * Header: "K Enterprise Business Management Center"  
-* Tab switcher: AP, KCV, KCV-KCV-K-H, Gateway (Afterschool)
+* Tab switcher: AIP, KCV, KCV-KCV-K-H, Gateway (Afterschool)
 
-**AP tab** (pulling live from `aip_monthly_reports` joined to `ambassador_contacts`):
+**AIP tab** (pulling live from `aip_monthly_reports` joined to `ambassador_contacts`):
 
 * Six stat cards across the top: submissions today, total seniors served, total first-time seniors served, total benefits assistance, total seniors connected to villages, total referred for follow-up  
 * "Ambassador Followup Request Received" panel — lists any report where `unfulfilled_requests` is true or `requested_director_call` is true, showing the Ambassador's name and Church (joined from `ambassador_contacts`)  
 * Recent submissions list, showing Ambassador name \+ Church (joined, not duplicated/stored redundantly on the report row)  
-* A notification badge on the AP tab itself showing the count of pending follow-up items, visible even before clicking into the tab
+* A notification badge on the AIP tab itself showing the count of pending follow-up items, visible even before clicking into the tab
 
 **KCV, KCV-KCV-K-H, and Gateway tabs:**
 

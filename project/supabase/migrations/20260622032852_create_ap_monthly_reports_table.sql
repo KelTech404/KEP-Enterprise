@@ -1,5 +1,5 @@
--- AIP monthly reports table
-CREATE TABLE aip_monthly_reports (
+-- AP monthly reports table
+CREATE TABLE ap_monthly_reports (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ambassador_id uuid NOT NULL REFERENCES ambassador_contacts(id) ON DELETE CASCADE,
   reporting_month date NOT NULL,
@@ -23,11 +23,11 @@ CREATE TABLE aip_monthly_reports (
 );
 
 -- Enable RLS
-ALTER TABLE aip_monthly_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ap_monthly_reports ENABLE ROW LEVEL SECURITY;
 
 -- RLS Policies: anon can insert only, authenticated can read
-CREATE POLICY "anon_can_insert_reports" ON aip_monthly_reports FOR INSERT
+CREATE POLICY "anon_can_insert_reports" ON ap_monthly_reports FOR INSERT
   TO anon WITH CHECK (true);
 
-CREATE POLICY "authenticated_can_read_reports" ON aip_monthly_reports FOR SELECT
+CREATE POLICY "authenticated_can_read_reports" ON ap_monthly_reports FOR SELECT
   TO authenticated USING (true);
